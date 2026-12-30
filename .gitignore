@@ -1,0 +1,7 @@
+# Kode resmi (punya Git sendiri), hasil rakitan, dan hasil uji
+/kode/
+/versi/
+/uji/
+/log/
+/.alat/
+.env

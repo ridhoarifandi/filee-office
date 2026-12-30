@@ -1,0 +1,9 @@
+# Uji resmi yang gagal di PC ini pada kode asli tanpa perubahan (31 Des 2026, v2.8.0). Sebabnya setelan PC, bukan cacat.
+# Format angka Indonesia: 524.288, ujinya menunggu 524,288
+Filee.Engines.Tests.XcfTests.A_picture_wider_than_gimp_opens_is_scaled_to_fit_or_refused
+# Ukuran kertas bawaan printer di PC ini Letter, ujinya menunggu A4
+Filee.Engines.Tests.XpsTests.An_xps_becomes_a_pdf_page_of_its_size_with_text_shapes_and_pictures
+Filee.Engines.Tests.XpsTests.An_xps_becomes_a_picture_through_its_pdf
+# Uji dengan FFmpeg: 0,05 MB ditulis dengan koma, dan FFmpeg 9.1 milik PC ini menulis label lirik dengan cara lain
+Filee.Engines.Tests.SizeLimitTests.A_video_too_long_for_its_limit_is_refused
+Filee.Engines.Tests.MediaTests.Lyrics_are_kept_where_players_read_them

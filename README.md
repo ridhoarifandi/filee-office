@@ -109,6 +109,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\alat\pasang.ps1                # jadwal update, menu Start, dan Kirim ke
 ```
 
+Jendela Filee memakai bahasa Indonesia. Untuk bahasa lain, misalnya Inggris: `.\alat\pasang.ps1 -Bahasa en`.
+
 Untuk mencabutnya: `.\alat\pasang.ps1 -Lepas`, lalu hapus foldernya. Kalau foldernya dipindah, jalankan lagi `ganti.ps1` dan `pasang.ps1`.
 
 **Mengubah kodenya:** ubah di `tambahan`, bukan di `kode`, karena `kode` ditimpa setiap merakit. Catatan prosesnya ada di `log\update.txt`.

@@ -120,6 +120,37 @@ public sealed class MicrosoftOfficeTests(EngineFixture fx) : IClassFixture<Engin
         AssertNoOfficeLeft();
     }
 
+    [Fact]
+    public async Task A_damaged_pdf_is_refused_instead_of_becoming_garbage()
+    {
+        var folder = fx.NewFolder();
+        var text = Path.Combine(folder, "bukan.pdf");
+        var cut = Path.Combine(folder, "terpotong.pdf");
+        var whole = Path.Combine(folder, "utuh.pdf");
+        await File.WriteAllTextAsync(text, "bukan pdf");
+        using (var document = new PdfSharp.Pdf.PdfDocument())
+        {
+            document.AddPage();
+            document.Save(whole);
+        }
+        await File.WriteAllBytesAsync(cut, (await File.ReadAllBytesAsync(whole))[..200]);
+        Assert.True(MicrosoftOfficeConverter.LooksLikePdf(whole));
+        Assert.False(MicrosoftOfficeConverter.LooksLikePdf(text));
+        Assert.False(MicrosoftOfficeConverter.LooksLikePdf(cut));
+        if (!HasOffice) return;
+        Environment.SetEnvironmentVariable(MicrosoftOfficeConverter.PdfVariable, "1");
+        try
+        {
+            var job = await JobAsync(cut, "docx");
+            Assert.NotEqual(JobState.Completed, job.State);
+            Assert.Contains("PDF ini rusak", job.Files.Single().ErrorKey);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(MicrosoftOfficeConverter.PdfVariable, null);
+        }
+    }
+
     [Theory]
     [InlineData("docx")]
     [InlineData("doc")]

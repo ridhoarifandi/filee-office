@@ -122,6 +122,8 @@ public sealed partial class MicrosoftOfficeConverter(EngineEnvironment? env = nu
             throw new PlatformNotSupportedException();
         if (IsEncryptedPackage(step.InputPath))
             throw new ConversionRefusedException("Dokumen ini dikunci kata sandi. Buka di Office, hapus sandinya, lalu coba lagi");
+        if (step.From == "pdf" && !LooksLikePdf(step.InputPath))
+            throw new ConversionRefusedException("PDF ini rusak atau tidak lengkap, jadi tidak bisa diubah ke Word");
 
         progress?.Report(0.1);
         var folder = Path.Combine(step.WorkDirectory, "office-" + Guid.NewGuid().ToString("N")[..8]);
@@ -406,6 +408,23 @@ public sealed partial class MicrosoftOfficeConverter(EngineEnvironment? env = nu
         if (name.Length > room)
             name = room > 12 ? name[..room].TrimEnd(' ', '.') : "dokumen";
         return $"{name}.{extension}";
+    }
+
+    /// <summary>
+    /// A PDF's first line and the pointer to its table of contents at the end. Word opens a file without them as plain
+    /// text and "converts" the garbage.
+    /// </summary>
+    internal static bool LooksLikePdf(string path)
+    {
+        using var stream = File.OpenRead(path);
+        var start = new byte[1024];
+        var read = stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+        if (start.AsSpan(0, read).IndexOf("%PDF-"u8) < 0)
+            return false;
+        var end = new byte[(int)Math.Min(stream.Length, 64 * 1024)];
+        stream.Seek(-end.Length, SeekOrigin.End);
+        stream.ReadExactly(end);
+        return end.AsSpan().IndexOf("startxref"u8) >= 0;
     }
 
     /// <summary>An Office Open XML file with a password: an OLE file with the stream "EncryptedPackage".</summary>

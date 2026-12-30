@@ -1,6 +1,7 @@
 ﻿# Memasang Filee versi kita ke Windows untuk pengguna ini: jadwal update, menu Start, dan menu "Kirim ke".
+#   pasang.ps1 -Bahasa en   memakai bahasa lain di jendela Filee. Bawaannya Indonesia
 #   pasang.ps1 -Lepas   mencabut semuanya. Folder project tidak disentuh.
-param([switch]$Lepas)
+param([switch]$Lepas, [string]$Bahasa = 'id')
 . (Join-Path $PSScriptRoot 'bersama.ps1')
 $tugas = 'Filee - update otomatis'
 $mulai = Join-Path ([Environment]::GetFolderPath('Programs')) 'Filee.lnk'
@@ -27,5 +28,5 @@ $exe = Join-Path $Aktif 'Filee.exe'
 if (-not (Test-Path -LiteralPath (Join-Path $env:APPDATA 'Filee\settings.json'))) { Start-Process -FilePath $exe -ArgumentList '--background'; Start-Sleep -Seconds 12 }
 [void](Stop-Filee)
 Disable-UpdateBawaan
-Start-Process -FilePath $exe -ArgumentList '--background'
+Start-Process -FilePath $exe -ArgumentList "--language=$Bahasa", '--background'
 Write-Host 'Filee menyala di pojok kanan bawah layar.' -ForegroundColor Green

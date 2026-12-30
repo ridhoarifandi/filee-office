@@ -89,16 +89,17 @@ function Send-Notifikasi([string]$Judul, [string]$Isi, [string]$Alamat = '', [st
 function Get-ProsesFilee {
   @(Get-Process Filee -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -like "$FolderVersi\*" } catch { $false } })
 }
+function Get-Prosesor($P) { $t = 0.0; foreach ($x in $P) { try { $t += $x.TotalProcessorTime.TotalSeconds } catch {} }; $t }
 # Sibuk: ada program convert di bawahnya, atau prosesornya masih dipakai.
 function Test-Sibuk {
   $p = Get-ProsesFilee
   if (-not $p) { return $false }
   $anak = @(Get-CimInstance Win32_Process -Property ParentProcessId, Name | Where-Object { $p.Id -contains $_.ParentProcessId -and $_.Name -ne 'conhost.exe' })
   if ($anak) { return $true }
-  $awal = ($p | Measure-Object { $_.TotalProcessorTime.TotalSeconds } -Sum).Sum
+  $awal = Get-Prosesor $p
   Start-Sleep -Seconds 5
   $p | ForEach-Object { $_.Refresh() }
-  (($p | Where-Object { -not $_.HasExited } | Measure-Object { $_.TotalProcessorTime.TotalSeconds } -Sum).Sum - $awal) -gt 0.5
+  ((Get-Prosesor $p) - $awal) -gt 0.5
 }
 function Stop-Filee {
   $p = Get-ProsesFilee
@@ -147,4 +148,13 @@ function Get-Isi([string]$Alamat) {
   $w = New-Object Net.WebClient
   $w.Headers['User-Agent'] = 'filee-versi-sendiri'
   try { , $w.DownloadData($Alamat) } finally { $w.Dispose() }
+}
+
+# Pemberitahuan rilis bawaan Filee dimatikan: di versi kita, alat\update.ps1 yang mengurusnya. Hanya saat Filee tertutup.
+function Disable-UpdateBawaan {
+  $f = Join-Path $env:APPDATA 'Filee\settings.json'
+  if (-not (Test-Path -LiteralPath $f) -or (Get-ProsesFilee)) { return }
+  $isi = [IO.File]::ReadAllText($f)
+  $baru = $isi -replace '("checkForUpdates"\s*:\s*)true', '${1}false'
+  if ($baru -ne $isi) { [IO.File]::WriteAllText($f, $baru, $Utf8); Write-Log 'Pemberitahuan update bawaan Filee dimatikan' }
 }

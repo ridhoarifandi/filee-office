@@ -22,3 +22,10 @@ $sh = New-Object -ComObject WScript.Shell
 $p = $sh.CreateShortcut($mulai); $p.TargetPath = Join-Path $Aktif 'Filee.exe'; $p.WorkingDirectory = $Aktif; $p.Description = 'Convert file dengan Ctrl + seret'; $p.Save()
 $p = $sh.CreateShortcut($kirim); $p.TargetPath = Join-Path $PSScriptRoot 'pdf-ke-word.cmd'; $p.IconLocation = (Join-Path $Aktif 'Filee.exe') + ',0'; $p.Save()
 Write-Host 'Terpasang: jadwal update harian, menu Start "Filee", dan menu Kirim ke "PDF ke Word (pakai Word)".' -ForegroundColor Green
+# Setelan Filee baru ada sesudah dibuka pertama kali.
+$exe = Join-Path $Aktif 'Filee.exe'
+if (-not (Test-Path -LiteralPath (Join-Path $env:APPDATA 'Filee\settings.json'))) { Start-Process -FilePath $exe -ArgumentList '--background'; Start-Sleep -Seconds 12 }
+[void](Stop-Filee)
+Disable-UpdateBawaan
+Start-Process -FilePath $exe -ArgumentList '--background'
+Write-Host 'Filee menyala di pojok kanan bawah layar.' -ForegroundColor Green

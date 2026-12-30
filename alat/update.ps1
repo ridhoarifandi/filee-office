@@ -54,7 +54,12 @@ try {
   $sha = (& git -C $Kode rev-parse "$baru^{commit}").Trim()
   if ($sha -ne $commit.sha) { throw "Kode $baru yang diunduh berbeda dengan yang tercatat di GitHub" }
 
-  $nama = @(& (Join-Path $PSScriptRoot 'rakit.ps1') -Tag $baru)[-1]
+  # Sudah dirakit dan lolos uji tapi belum sempat dipakai, misalnya karena Filee sibuk terus: tidak dirakit ulang.
+  $ubah = (Get-ChildItem -LiteralPath $Tambahan -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+  $nama = Get-ChildItem -LiteralPath $FolderVersi -Directory | Where-Object { ($_.Name -split '-')[0] -eq $baru.Substring(1) -and $_.Name -ne $s.aktif } |
+    Where-Object { $l = Join-Path $_.FullName 'lolos-uji.txt'; (Test-Path -LiteralPath $l) -and (Get-Item -LiteralPath $l).LastWriteTime -gt $ubah } | Select-Object -Last 1 -ExpandProperty Name
+  if ($nama) { Write-Log "Memakai rakitan $nama yang sudah lolos uji" }
+  else { $nama = @(& (Join-Path $PSScriptRoot 'rakit.ps1') -Tag $baru)[-1] }
   & (Join-Path $PSScriptRoot 'ganti.ps1') -Nama $nama
 
   $s = Read-Status

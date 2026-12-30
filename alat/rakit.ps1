@@ -60,6 +60,7 @@ if ($ikon) { Copy-Item -LiteralPath $ikon.FullName "$hasil\filee.png" }
 
 & (Join-Path $PSScriptRoot 'uji.ps1') -Hasil $hasil -HanyaContoh:$HanyaContoh
 
+if (-not $HanyaContoh) { [IO.File]::WriteAllText("$hasil\lolos-uji.txt", "$Tag lolos semua uji $(Get-Date -Format 'yyyy-MM-dd HH:mm')", $Utf8) }
 $nama = $nomor; $n = 1
 while (Test-Path -LiteralPath (Join-Path $FolderVersi $nama)) { $n++; $nama = "$nomor-$n" }
 Move-Item -LiteralPath $hasil -Destination (Join-Path $FolderVersi $nama)

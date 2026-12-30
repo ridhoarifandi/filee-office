@@ -25,7 +25,7 @@ Di Windows 11, **Kirim ke** ada di dalam **Tampilkan opsi lainnya**.
 
 Task Scheduler menjalankan `alat\update.ps1` tiap hari pukul 12.30, atau begitu PC menyala kalau terlewat. Rilis baru dicek seminggu sekali.
 
-1. Rilis resmi diambil. Tanda tangannya di GitHub harus sah.
+1. Rilis resmi diambil. Tanda tangan pembuatnya harus sah.
 2. Isi folder `tambahan` dipasang ke kodenya, lalu dirakit.
 3. Diuji: mesin Office, uji resmi Filee, 16 contoh convert, dan membuka Filee.
 4. Lolos semua: dipakai, dan Windows menampilkan notifikasi. Gagal: versi lama tetap jalan, dan notifikasinya menyebut sebabnya.

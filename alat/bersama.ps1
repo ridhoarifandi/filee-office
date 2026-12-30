@@ -128,3 +128,23 @@ function Set-Aktif([string]$Nama) {
   try { New-Item -ItemType Junction -Path $Aktif -Target $tujuan | Out-Null }
   catch { if ($lama) { New-Item -ItemType Junction -Path $Aktif -Target (Join-Path $FolderVersi $lama) | Out-Null }; throw }
 }
+
+# Benar kalau daftar berkas sebuah rilis ditandatangani pembuat Filee. Kuncinya hanya ada di PC pembuatnya, jadi akun
+# GitHub yang dibobol saja tidak cukup untuk membuat rilis palsu. Kunci umumnya disimpan di kunci-rilis.txt (ECDSA P-256).
+function Test-TandaTangan([byte[]]$Data, [string]$TandaTangan) {
+  try {
+    $spki = [Convert]::FromBase64String([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'kunci-rilis.txt')).Trim())
+    $tanda = [Convert]::FromBase64String($TandaTangan.Trim())
+    if ($spki.Length -ne 91 -or $tanda.Length -ne 64) { return $false }
+    [byte[]]$blob = [BitConverter]::GetBytes([int]0x31534345) + [BitConverter]::GetBytes([int]32) + $spki[27..90]
+    $kunci = [Security.Cryptography.CngKey]::Import($blob, [Security.Cryptography.CngKeyBlobFormat]::EccPublicBlob)
+    $e = New-Object Security.Cryptography.ECDsaCng $kunci
+    $e.HashAlgorithm = [Security.Cryptography.CngAlgorithm]::Sha256
+    $e.VerifyData($Data, $tanda)
+  } catch { $false }
+}
+function Get-Isi([string]$Alamat) {
+  $w = New-Object Net.WebClient
+  $w.Headers['User-Agent'] = 'filee-versi-sendiri'
+  try { , $w.DownloadData($Alamat) } finally { $w.Dispose() }
+}

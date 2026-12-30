@@ -41,12 +41,18 @@ try {
   }
 
   Write-Log "Rilis baru: $baru (sekarang $($s.aktif))"
-  if (-not $commit.commit.verification.verified) { throw "Tanda tangan rilis $baru di GitHub tidak sah" }
+  $daftar = $rilis.assets | Where-Object { $_.name -eq "Filee-$($baru.Substring(1))-SHA256SUMS.txt" }
+  $tanda = $rilis.assets | Where-Object { $_.name -eq "Filee-$($baru.Substring(1))-SHA256SUMS.txt.sig" }
+  # Tanda tangannya dibuat dengan tangan, jadi bisa menyusul sesudah rilisnya muncul. Besok dicoba lagi.
+  if (-not $daftar -or -not $tanda) { Write-Log "Rilis $baru belum ditandatangani pembuatnya, ditunggu"; $rilis = $null; return }
+  $isi = Get-Isi $daftar.browser_download_url
+  if (-not (Test-TandaTangan $isi ([Text.Encoding]::ASCII.GetString((Get-Isi $tanda.browser_download_url)))) -or
+      [Text.Encoding]::ASCII.GetString($isi) -notmatch "Filee-$([regex]::Escape($baru.Substring(1)))-win-Setup\.exe") { throw "Tanda tangan rilis $baru tidak sah" }
   $sisa = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Akar))).AvailableFreeSpace / 1GB
   if ($sisa -lt 8) { throw "Ruang disk tinggal $([int]$sisa) GB, butuh 8 GB" }
   Assert-Program 'git-rilis' 'git' @('fetch', '--force', 'resmi', "refs/tags/${baru}:refs/tags/$baru")
   $sha = (& git -C $Kode rev-parse "$baru^{commit}").Trim()
-  if ($sha -ne $commit.sha) { throw "Kode $baru yang diunduh berbeda dengan yang ditandatangani" }
+  if ($sha -ne $commit.sha) { throw "Kode $baru yang diunduh berbeda dengan yang tercatat di GitHub" }
 
   $nama = @(& (Join-Path $PSScriptRoot 'rakit.ps1') -Tag $baru)[-1]
   & (Join-Path $PSScriptRoot 'ganti.ps1') -Nama $nama

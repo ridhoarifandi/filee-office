@@ -122,6 +122,8 @@ Untuk mencabutnya: `.\alat\pasang.ps1 -Lepas`, lalu hapus foldernya. Kalau folde
 - Hasil rakitan sendiri tidak bertanda tangan digital, jadi Smart App Control di Windows bisa memblokirnya.
 - Kalau Filee resmi mengubah bagian yang disentuh tambahan ini, update berhenti di versi lama sampai kodenya disesuaikan.
 
-## Kredit
+## Lisensi dan kredit
 
-[Filee](https://github.com/KnifeLemon/Filee) © 2026 Myeonggu Kim (KnifeLemon) dan para kontributor, lisensi MIT. Repo ini bukan rilis resmi Filee. Microsoft Office, Word, Excel, dan PowerPoint adalah merek dagang Microsoft.
+Kode di repo ini berlisensi [MIT](LICENSE), © 2026 Ridho Arifandi.
+
+[Filee](https://github.com/KnifeLemon/Filee) © 2026 Myeonggu Kim (KnifeLemon) dan para kontributor, juga berlisensi MIT. Repo ini bukan rilis resmi Filee. Ghostscript yang diunduh saat merakit berlisensi AGPL-3.0. Microsoft Office, Word, Excel, dan PowerPoint adalah merek dagang Microsoft.
